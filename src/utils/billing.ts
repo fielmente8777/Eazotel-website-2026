@@ -13,7 +13,7 @@ export const dashboardPlansUrl = (planCode: string, cycleMonths: number) =>
 
 export const SIGNUP_URL = "/onboarding/";
 export const SALES_WHATSAPP_URL =
-  "https://wa.me/919501868775?text=Hi%20Eazotel%2C%20I%27d%20like%20to%20talk%20about%20the%20Enterprise%20plan";
+  "https://wa.me/15558476687?text=Hi%20Eazotel%2C%20I%27d%20like%20to%20talk%20about%20the%20Enterprise%20plan";
 
 const inr = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
 export const formatPrice = (rupees: number): string => inr.format(Math.round(rupees));
