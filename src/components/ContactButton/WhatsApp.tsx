@@ -13,6 +13,7 @@ export default function Whatsapp() {
   if (pathname === "/thank-you/") return null;
 
   const number = contacts.phone[0].replace(/\s+/g, "");
+  const whatsappNumber = contacts.whatsapp.replace(/\D/g, "");
 
   return (
     <div
@@ -32,7 +33,7 @@ export default function Whatsapp() {
       </a>
       <a
         id="whatsapp-button"
-        href={`https://wa.me/${number}?text=${WHATSAPP_TEXT}`}
+        href={`https://wa.me/${whatsappNumber}?text=${WHATSAPP_TEXT}`}
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Chat on WhatsApp"

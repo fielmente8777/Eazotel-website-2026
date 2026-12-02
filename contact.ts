@@ -1,6 +1,7 @@
 export const contacts = {
   email_1: "sachin@fielmente.com",
   phone_1: "+91 95018 68775",
+  whatsapp: "+15558476687",
   email: ["sachin@fielmente.com"],
   phone: [
     // "+91 81789 39108",
@@ -10,7 +11,7 @@ export const contacts = {
   onboardingUrl: "https://onboarding.eazotel.com/sign-in",
   // onboardingUrl:"http://localhost:3001/sign-in",
   WhatsAppCta:
-    "https://wa.me/+919501868775?text=Hello%2C%20I%20would%20like%20to%20know%20more%20about%20Eazotel%20AI%20Hospitality%20Marketing%20Solutions",
+    "https://wa.me/15558476687?text=Hello%2C%20I%20would%20like%20to%20know%20more%20about%20Eazotel%20AI%20Hospitality%20Marketing%20Solutions",
 
   addressesInIndia: [
     {
