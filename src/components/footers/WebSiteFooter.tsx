@@ -105,7 +105,7 @@ const WebSiteFooter = () => {
         </div>
         <div className="w-full h-px bg-[#484848] mt-8 mb-6"></div>
         <p className="text-white text-center ">
-          © {currentYear} Eazotel. All rights reserved.
+          © {currentYear} Eazotel Technologies Private Limited. All rights reserved.
         </p>
       </Container>
     </footer>

@@ -1,6 +1,8 @@
 "use client";
 
-import useConsultationForm, { ConsultationFormData } from "@/hooks/useConsultationForm";
+import useConsultationForm, {
+  ConsultationFormData,
+} from "@/hooks/useConsultationForm";
 import { countries } from "@/utils/countryCode";
 import React from "react";
 
@@ -129,7 +131,7 @@ const Form1 = ({ stacked = false }: { stacked?: boolean }) => {
                   name="countryCode"
                   value={formData.countryCode}
                   onChange={(e) => setFieldValue("countryCode", e.target.value)}
-                  className="outline-none text-white"
+                  className="outline-none text-white shrink-0 bg-[#1E1E1E]"
                 >
                   {countries.map((country, index) => (
                     <option key={index} value={country.code}>
@@ -144,15 +146,13 @@ const Form1 = ({ stacked = false }: { stacked?: boolean }) => {
                   required={field.required}
                   value={field.value}
                   onChange={field.onChange}
-                  className="outline-none bg-[#1E1E1E] w-full rounded-lg px-2 placeholder:text-[#9EA3AB] text-white"
+                  className="outline-none bg-[#1E1E1E] w-full min-w-0 rounded-lg px-2 placeholder:text-[#9EA3AB] text-white"
                 />
               </div>
             )}
 
             {errors[field.name] && (
-              <p className="text-red-500">
-                {errors[field.name]}
-              </p>
+              <p className="text-red-500">{errors[field.name]}</p>
             )}
           </div>
         ))}

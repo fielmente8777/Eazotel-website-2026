@@ -1,150 +1,165 @@
-import { Metadata } from "next";
+import {
+  Bullets,
+  Ext,
+  LegalPage,
+  SupportEmail,
+  TextLink,
+  type LegalSection,
+} from "@/components/legal/LegalPage";
+import {
+  COMPANY,
+  GOOGLE_PERMISSIONS_PAGE,
+  legalMetadata,
+} from "@/components/legal/legal";
 
-export const metadata: Metadata = {
-  title: "Data Deletion Request | Eazotel",
-  description:
-    "Request deletion of your personal or business data from Eazotel. Instructions for Meta, WhatsApp Business, and Google API users.",
-  alternates: {
-    canonical: "https://eazotel.com/data-deletion",
-    languages: {
-      "en-US": "https://eazotel.com/data-deletion",
-    },
-  },
-  openGraph: {
-    title: "Data Deletion Request | Eazotel",
-    description:
-      "Request deletion of your personal or business data from Eazotel. Instructions for Meta, WhatsApp Business, and Google API users.",
-    url: "https://eazotel.com/data-deletion",
-    siteName: "Eazotel",
-    locale: "en_US",
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Data Deletion Request | Eazotel",
-    description:
-      "Request deletion of your personal or business data from Eazotel. Instructions for Meta, WhatsApp Business, and Google API users.",
-  },
-  robots: {
-    index: true,
-    follow: true,
-    nocache: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      noimageindex: true,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-    },
-  },
-};
+export const metadata = legalMetadata(
+  "/data-deletion/",
+  "Data Deletion | Eazotel",
+  "How to delete your data from Eazotel, disconnect Google (Google Ads, Google Business Profile) and Meta (Facebook, Instagram, WhatsApp), and how hotel guests can ask for deletion."
+);
 
-export default function DataDeletion() {
-  const dataDeletion = {
-    app_name: "Eazotel",
-    last_updated: "2025-10-24",
-    support_email: "support@eazotel.com",
-    description:
-      "This page explains how users can request deletion of their personal or business data from Eazotel.",
-    platforms: [
-      "Meta (Facebook & WhatsApp Business Platform)",
-      "Google APIs (OAuth, Google Business Profile)",
-    ],
-    timeline: "30 days",
-  };
+const sections: LegalSection[] = [
+  {
+    id: "request",
+    title: "Ask us to delete your data",
+    body: (
+      <>
+        <ol className="list-decimal space-y-2 pl-5 marker:font-semibold marker:text-color-4">
+          <li>
+            Email <SupportEmail subject="Data Deletion Request" /> with the
+            subject <strong>&quot;Data Deletion Request&quot;</strong>.
+          </li>
+          <li>
+            Send it from your registered email address, and include your
+            business name and what you want deleted: your whole account, or the
+            data from one connected service (for example Google Ads, Google
+            Business Profile, Facebook, Instagram or WhatsApp).
+          </li>
+          <li>
+            We confirm your identity, then reply within 3 business days to
+            confirm we have started.
+          </li>
+        </ol>
+        <p>
+          We complete deletion within <strong>30 days</strong> and email you
+          when it is done.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "google",
+    title:
+      "Disconnect Google (Google Ads, Google Business Profile, Google sign-in)",
+    body: (
+      <>
+        <p>
+          You can stop Eazotel&apos;s access to your Google account yourself, at
+          any time, in either of these ways:
+        </p>
+        <Bullets
+          items={[
+            <>
+              <strong>In the Eazotel dashboard:</strong> open the Integrations
+              page, find Google Ads and choose <strong>Disconnect</strong>. We
+              revoke our access with Google, delete the stored sign-in, and
+              remove the data we synced for that login from your dashboard.
+            </>,
+            <>
+              <strong>In your Google account:</strong> go to{" "}
+              <Ext href={GOOGLE_PERMISSIONS_PAGE}>
+                myaccount.google.com/permissions
+              </Ext>
+              , select Eazotel and choose{" "}
+              <strong>Delete all connections</strong> (or Remove access).
+              Eazotel can then no longer read or change your Google data.
+            </>,
+          ]}
+        />
+        <p>
+          To have every copy of your Google data deleted from our systems as
+          well, send us a request as in section 1.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "meta",
+    title: "Disconnect Facebook, Instagram and WhatsApp",
+    body: (
+      <Bullets
+        items={[
+          <>
+            <strong>Facebook and Instagram:</strong> in Facebook, go to Settings
+            &amp; privacy → Settings → Business integrations, select Eazotel and
+            choose <strong>Remove</strong>. Then send us a request as in section
+            1 to delete the data already stored.
+          </>,
+          <>
+            <strong>WhatsApp Business:</strong> disconnect your number on the
+            Integrations page of the dashboard, or ask us to do it, then send a
+            request to delete your message history.
+          </>,
+        ]}
+      />
+    ),
+  },
+  {
+    id: "what",
+    title: "What we delete",
+    body: (
+      <Bullets
+        items={[
+          "Your account, profile, team members and settings.",
+          "Leads, contacts, messages, call records and recordings, campaigns and reports stored for your business.",
+          "Data synced from Google, Meta and WhatsApp, and the sign-in tokens used to reach them.",
+          "Files you uploaded, such as images and documents.",
+        ]}
+      />
+    ),
+  },
+  {
+    id: "kept",
+    title: "What we have to keep",
+    body: (
+      <p>
+        We keep invoices and payment records for as long as Indian tax and
+        company law requires, and limited security logs for a short period. They
+        are stored securely with restricted access and deleted when the period
+        ends. Copies in routine backups are removed as those backups expire.
+      </p>
+    ),
+  },
+  {
+    id: "guests",
+    title: "If you are a hotel guest",
+    body: (
+      <p>
+        If a hotel that uses {COMPANY.brand} has your details, the hotel
+        controls that data. Please ask the hotel to delete it. You can also
+        write to <SupportEmail subject="Guest data deletion request" /> with the
+        hotel&apos;s name and your phone number or email, and we will work with
+        the hotel to handle your request. To stop marketing emails, use the
+        unsubscribe link in any email.
+      </p>
+    ),
+  },
+];
 
+export default function DataDeletionPage() {
   return (
-    <div className="min-h-screen bg-white p-5">
-      <div className="max_width mx-auto text-gray-800">
-        {/* Header */}
-        <header className="mb-6">
-          <h1 className="text-3xl font-semibold">Data Deletion Request</h1>
-          <p className="mt-2 text-sm text-gray-600">
-            Last updated: {dataDeletion.last_updated}
-          </p>
-        </header>
-
-        {/* Introduction */}
-        <section className="mb-6">
-          <p>
-            {dataDeletion.app_name} respects your privacy and your right to
-            request deletion of personal or business data associated with your
-            use of our platform. This page explains how you can request deletion
-            of data collected through our website, applications, and integrated
-            third-party platforms.
-          </p>
-        </section>
-
-        {/* Platforms */}
-        <section className="mb-6">
-          <h2 className="text-xl font-medium">Platforms Covered</h2>
-          <ul className="mt-3 list-disc list-inside space-y-1">
-            {dataDeletion.platforms.map((platform, index) => (
-              <li key={index}>{platform}</li>
-            ))}
-          </ul>
-        </section>
-
-        {/* How to Request */}
-        <section className="mb-6">
-          <h2 className="text-xl font-medium">How to Request Data Deletion</h2>
-          <ol className="mt-3 list-decimal list-inside space-y-2">
-            <li>
-              Send an email to{" "}
-              <a
-                href={`mailto:${dataDeletion.support_email}`}
-                className="text-blue-600 underline"
-              >
-                {dataDeletion.support_email}
-              </a>
-            </li>
-            <li>
-              Use the subject line: <strong>“Data Deletion Request”</strong>
-            </li>
-            <li>
-              Include your registered email address, business name, and the
-              platform you connected (Meta or Google).
-            </li>
-          </ol>
-        </section>
-
-        {/* Timeline */}
-        <section className="mb-6">
-          <h2 className="text-xl font-medium">Deletion Timeline</h2>
-          <p className="mt-2">
-            Once your request is verified, we will process data deletion within{" "}
-            <strong>{dataDeletion.timeline}</strong>. You will receive a
-            confirmation once the process is completed.
-          </p>
-        </section>
-
-        {/* What Is Deleted */}
-        <section className="mb-6">
-          <h2 className="text-xl font-medium">What Data Is Deleted</h2>
-          <ul className="mt-3 list-disc list-inside space-y-1">
-            <li>Business contact information</li>
-            <li>Connected Meta Pages and WhatsApp identifiers</li>
-            <li>Google Business Profile identifiers</li>
-            <li>Authentication tokens and integration data</li>
-          </ul>
-        </section>
-
-        {/* Retention */}
-        <section className="mb-6">
-          <h2 className="text-xl font-medium">Data Retention Exceptions</h2>
-          <p className="mt-2">
-            Certain information may be retained where required by law, for
-            security, audit, or compliance purposes, such as billing records or
-            system logs. Retained data is securely stored and access is
-            restricted.
-          </p>
-        </section>
-
-        <section className="mt-8 border-t pt-4 text-sm text-gray-600">
-          <p>{dataDeletion.description}</p>
-        </section>
-      </div>
-    </div>
+    <LegalPage
+      title="Data Deletion"
+      path="/data-deletion/"
+      intro={
+        <p>
+          You can ask {COMPANY.legalName} to delete your personal or business
+          data at any time, and you can disconnect Google, Meta and WhatsApp
+          yourself. This page explains how. More detail is in our{" "}
+          <TextLink href="/privacy-policy/">Privacy Policy</TextLink>.
+        </p>
+      }
+      sections={sections}
+    />
   );
 }

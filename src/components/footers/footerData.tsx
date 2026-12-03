@@ -53,15 +53,23 @@ export const websiteFooterData: WebsiteFooterDataType = {
         },
         {
           label: "Privacy Policy",
-          href: "/privacy-policy",
+          href: "/privacy-policy/",
         },
         {
           label: "Terms of Service",
-          href: "/terms-of-service",
+          href: "/terms-of-service/",
         },
         {
-          label: "Data Deletion Policy",
-          href: "/data-deletion",
+          label: "Refund & Cancellation",
+          href: "/refund-policy/",
+        },
+        {
+          label: "Data Deletion",
+          href: "/data-deletion/",
+        },
+        {
+          label: "Contact Us",
+          href: "/contact-us/",
         },
         // {
         //   label: "Contact",

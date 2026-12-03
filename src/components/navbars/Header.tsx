@@ -133,7 +133,7 @@ const Header = () => {
               ))}
             </ul> */}
             {/* links */}
-            <ul className="md:flex hidden items-center gap-3.5 text-white">
+            <ul className="xl:flex hidden items-center gap-3.5 text-white">
               {navLinks.map((link) => (
                 <li key={link.href}>
                   {link.href.startsWith("#") ? (
@@ -155,7 +155,7 @@ const Header = () => {
               ))}
             </ul>
             {/* cta buttons */}
-            <div className="flex gap-2">
+            <div className="flex gap-2 max-xl:ml-auto max-xl:mr-3">
               <CtaBtn
                 label="Start For FREE"
                 type="link"
@@ -178,7 +178,7 @@ const Header = () => {
             {/* menu */}
             <button
               onClick={() => setIsMobileNavOpen(true)}
-              className="md:hidden text-white max-md:py-2"
+              className="xl:hidden text-white max-md:py-2"
             >
               <span className="sr-only">Toggle navigation</span>
               <MenuIcon />
