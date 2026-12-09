@@ -5,6 +5,7 @@ import useConsultationForm, {
 } from "@/hooks/useConsultationForm";
 import { countries } from "@/utils/countryCode";
 import React from "react";
+import SpamProtection from "./SpamProtection";
 
 interface FormField {
   label: string;
@@ -28,6 +29,10 @@ const Form1 = ({ stacked = false }: { stacked?: boolean }) => {
     handleChange,
     errors,
     setFieldValue,
+    honeypot,
+    setHoneypot,
+    setTurnstileToken,
+    turnstileResetKey,
   } = useConsultationForm({
     includeMessage: true,
     onSubmitSuccess: () => {},
@@ -157,6 +162,16 @@ const Form1 = ({ stacked = false }: { stacked?: boolean }) => {
           </div>
         ))}
       </div>
+
+      <SpamProtection
+        honeypot={honeypot}
+        onHoneypotChange={setHoneypot}
+        onToken={setTurnstileToken}
+        resetKey={turnstileResetKey}
+      />
+      {errors.verification && (
+        <p className="text-red-500">{errors.verification}</p>
+      )}
 
       <button
         type="submit"

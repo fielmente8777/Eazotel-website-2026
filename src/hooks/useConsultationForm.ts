@@ -3,6 +3,7 @@ import { useDebounce } from "./useDebounce";
 import axios from "axios";
 import { contacts } from "../../contact";
 import { markLeadSubmitted } from "@/lib/leadPrompt";
+import { TURNSTILE_SITE_KEY } from "@/components/forms/SpamProtection";
 
 export interface ConsultationFormData {
   name: string;
@@ -41,6 +42,10 @@ const useConsultationForm = ({
   const [formData, setFormData] =
     useState<ConsultationFormData>(initialFormData);
   const [errors, setErrors] = useState<FormErrors>({});
+  // Spam protection (see components/forms/SpamProtection.tsx).
+  const [honeypot, setHoneypot] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
 
   const debouncedEmail = useDebounce(formData.email, 500);
   const debouncedPhone = useDebounce(formData.phone, 500);
@@ -184,6 +189,14 @@ const useConsultationForm = ({
 
     if (!validateForm()) return;
 
+    if (TURNSTILE_SITE_KEY && !turnstileToken) {
+      setErrors((prev) => ({
+        ...prev,
+        verification: "Please wait for the security check to finish.",
+      }));
+      return;
+    }
+
     setIsSubmitting(true);
     try {
       const descriptionPart = [];
@@ -203,6 +216,8 @@ const useConsultationForm = ({
           Description: description,
           created_from: "webform",
           source_url: window.location.href,
+          _gotcha: honeypot,
+          turnstile_token: turnstileToken,
         }
       );
 
@@ -221,10 +236,12 @@ const useConsultationForm = ({
         // Same tab: a new tab opened after the request is usually blocked.
         window.location.assign(`/thank-you/?name=${encodeURIComponent(name)}`);
       } else {
+        setTurnstileResetKey((k) => k + 1);
         alert(data.message || "Something went wrong. Please try again.");
       }
     } catch (e) {
       console.error(e);
+      setTurnstileResetKey((k) => k + 1);
       alert("Something went wrong. Please try again.");
     } finally {
       setIsSubmitting(false);
@@ -243,6 +260,10 @@ const useConsultationForm = ({
     handleChange,
     setFieldValue,
     handleSubmit,
+    honeypot,
+    setHoneypot,
+    setTurnstileToken,
+    turnstileResetKey,
   };
 };
 
