@@ -5,6 +5,7 @@ import useConsultationForm, {
 } from "@/hooks/useConsultationForm";
 import { countries } from "@/utils/countryCode";
 import React from "react";
+import SpamProtection from "./SpamProtection";
 
 interface FormField {
   label: string;
@@ -27,6 +28,10 @@ const LandingPgForm = ({btnBgColor}: {btnBgColor?: string}) => {
     handleChange,
     errors,
     setFieldValue,
+    honeypot,
+    setHoneypot,
+    setTurnstileToken,
+    turnstileResetKey,
   } = useConsultationForm({
     includeMessage: true,
     onSubmitSuccess: () => {},
@@ -147,6 +152,16 @@ const LandingPgForm = ({btnBgColor}: {btnBgColor?: string}) => {
           </div>
         ))}
       </div>
+
+      <SpamProtection
+        honeypot={honeypot}
+        onHoneypotChange={setHoneypot}
+        onToken={setTurnstileToken}
+        resetKey={turnstileResetKey}
+      />
+      {errors.verification && (
+        <p className="text-red-500">{errors.verification}</p>
+      )}
 
       <button
         type="submit"
