@@ -38,7 +38,7 @@ const WebSiteFooter = () => {
   return (
     <footer className="max_screen_width bg-[#0A0A0C] md:py-10 max-md:pt-10 max-md:pb-10">
       <Container className="relative after:absolute md:after:inset-0 max-md:after:top-6 max-md:after:left-4 max-md:after:w-[90%] after:bg-[url('/map.png')] after:bg-contain after:bg-no-repeat after:opacity-8 md:after:bg-center after:w-full after:h-full after:z-[-1]">
-        <div className="grid lg:grid-cols-[1.2fr_2fr] md:grid-cols-[1.1fr_2fr] gap-8 md:gap-14">
+        <div className="grid lg:grid-cols-[1fr_2.4fr] gap-8 md:gap-14">
           <div className="flex flex-col gap-6 max-w-xs w-full">
             <Link
               href="/"
@@ -58,7 +58,7 @@ const WebSiteFooter = () => {
               {websiteFooterData.description}
             </p>
           </div>
-          <div className="grid md:grid-cols-3 grid-cols-2 gap-4">
+          <div className="grid lg:grid-cols-4 md:grid-cols-2 grid-cols-2 gap-6">
             {websiteFooterData.listOfLinks.map((item, index) => (
               <div className="flex flex-col md:gap-6 gap-4" key={index}>
                 <h3 className="text-white text-lg font-medium">{item.title}</h3>

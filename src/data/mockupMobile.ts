@@ -1,0 +1,22 @@
+/** Phone-sized crops of each product mockup (zoom panel + callouts), keyed by the desktop image. */
+export const mobileMockups: Record<string, { src: string; width: number; height: number }> = {
+  "/products/ai-voice-agent.webp": { src: "/products/ai-voice-agent-m.webp", width: 660, height: 1220 },
+  "/products/analytics.webp": { src: "/products/analytics-m.webp", width: 960, height: 1340 },
+  "/products/booking-engine.webp": { src: "/products/booking-engine-m.webp", width: 960, height: 1340 },
+  "/products/booking-packages.webp": { src: "/products/booking-packages-m.webp", width: 960, height: 1100 },
+  "/products/call-management.webp": { src: "/products/call-management-m.webp", width: 960, height: 1340 },
+  "/products/eazbot.webp": { src: "/products/eazbot-m.webp", width: 1320, height: 1340 },
+  "/products/email-marketing.webp": { src: "/products/email-marketing-m.webp", width: 960, height: 1340 },
+  "/products/google-ads.webp": { src: "/products/google-ads-m.webp", width: 960, height: 1340 },
+  "/products/guest-request-management.webp": { src: "/products/guest-request-management-m.webp", width: 960, height: 1340 },
+  "/products/hotel-crm.webp": { src: "/products/hotel-crm-m.webp", width: 960, height: 1340 },
+  "/products/local-seo.webp": { src: "/products/local-seo-m.webp", width: 1020, height: 1360 },
+  "/products/meta-ads.webp": { src: "/products/meta-ads-m.webp", width: 960, height: 1340 },
+  "/products/payments.webp": { src: "/products/payments-m.webp", width: 1020, height: 1180 },
+  "/products/reservation-desk.webp": { src: "/products/reservation-desk-m.webp", width: 960, height: 1340 },
+  "/products/website-analytics.webp": { src: "/products/website-analytics-m.webp", width: 960, height: 1340 },
+  "/products/website-builder.webp": { src: "/products/website-builder-m.webp", width: 960, height: 1340 },
+  "/products/whatsapp-calling.webp": { src: "/products/whatsapp-calling-m.webp", width: 960, height: 1340 },
+  "/products/whatsapp-inbox.webp": { src: "/products/whatsapp-inbox-m.webp", width: 960, height: 1340 },
+  "/products/whatsapp-marketing.webp": { src: "/products/whatsapp-marketing-m.webp", width: 960, height: 1340 },
+};

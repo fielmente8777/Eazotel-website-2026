@@ -21,6 +21,7 @@ const sofiaSans = Sofia_Sans({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://eazotel.com"),
   title: "Eazotel",
   description: "Eazotel: Best Hotel Booking & Hospitality Management Software",
   openGraph: {

@@ -3,12 +3,11 @@
 import Image from "next/image";
 import { contacts } from "../../../contact";
 import { CtaBtn } from "../buttons/CtaBtn";
-import { navLinks } from "./navLinks";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useAppContext } from "@/contextApi/AppContext";
 import MobileNav from "./MobileNav";
-import { useRouter } from "next/navigation";
+import DesktopNav from "./MegaMenu";
 
 const Header = () => {
   const { setIsMobileNavOpen } = useAppContext();
@@ -77,21 +76,6 @@ const Header = () => {
     return () => window.removeEventListener("scroll", handleScroll);
   }, [isMobileOrTablet]);
 
-  const router = useRouter();
-
-  const scrollToSection = (sectionId: string) => {
-    const cleanId = sectionId.replace("#", "");
-
-    if (window.location.pathname !== "/") {
-      sessionStorage.setItem("scrollTarget", cleanId);
-      router.push("/");
-    } else {
-      const el = document.querySelector(`#${cleanId}`);
-      if (el) {
-        el.scrollIntoView({ behavior: "smooth" });
-      }
-    }
-  };
   return (
     <div className="flex justify-center">
       <header
@@ -107,7 +91,7 @@ const Header = () => {
         }`}
       > */}
         <div>
-          <nav className="max_width py-3 px-4! md:rounded-lg flex items-center bg-transparent! justify-between glassy-card">
+          <nav className="relative max_width py-3 px-4! md:rounded-lg flex items-center bg-transparent! justify-between glassy-card">
             {/* logo */}
             <Link href="/" className="relative block w-36 aspect-[4/.75]">
               <Image
@@ -119,41 +103,8 @@ const Header = () => {
               />
             </Link>
 
-            {/* links */}
-            {/* <ul className="md:flex hidden items-center gap-3.5 text-white">
-              {navLinks.map((link) => (
-                <li key={link.href}>
-                  <button
-                    onClick={() => scrollToSection(link.href)}
-                    className="p-2.5 cursor-pointer hover:text-color-4 transition-all duration-300 ease-in-out"
-                  >
-                    {link.label}
-                  </button>
-                </li>
-              ))}
-            </ul> */}
-            {/* links */}
-            <ul className="xl:flex hidden items-center gap-3.5 text-white">
-              {navLinks.map((link) => (
-                <li key={link.href}>
-                  {link.href.startsWith("#") ? (
-                    <button
-                      onClick={() => scrollToSection(link.href)}
-                      className="p-2.5 cursor-pointer hover:text-color-4 transition-all duration-300 ease-in-out"
-                    >
-                      {link.label}
-                    </button>
-                  ) : (
-                    <a
-                      href={link.href}
-                      className="p-2.5 cursor-pointer hover:text-color-4 transition-all duration-300 ease-in-out"
-                    >
-                      {link.label}
-                    </a>
-                  )}
-                </li>
-              ))}
-            </ul>
+            {/* links + mega menu */}
+            <DesktopNav />
             {/* cta buttons */}
             <div className="flex gap-2 max-xl:ml-auto max-xl:mr-3">
               <CtaBtn

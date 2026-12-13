@@ -20,24 +20,25 @@ export const websiteFooterData: WebsiteFooterDataType = {
     "All-in-one hotel CRM and marketing platform that turns enquiries into direct bookings.",
   listOfLinks: [
     {
-      title: "Product",
+      title: "Products",
       links: [
-        {
-          label: "Features",
-          href: "#features",
-        },
-        {
-          label: "Modules",
-          href: "#modules",
-        },
-        {
-          label: "How it works",
-          href: "#how-it-works",
-        },
-        {
-          label: "Our Services",
-          href: "https://www.fielmente.com",
-        },
+        { label: "Hotel CRM", href: "/products/hotel-crm/" },
+        { label: "WhatsApp CRM", href: "/products/whatsapp-crm/" },
+        { label: "AI website chatbot", href: "/products/hotel-chatbot/" },
+        { label: "Booking engine", href: "/products/hotel-booking-engine/" },
+        { label: "Website builder", href: "/products/hotel-website-builder/" },
+        { label: "All products", href: "/products/" },
+        { label: "Eazotel Suite", href: "/suite/" },
+        { label: "Integrations", href: "/integrations/" },
+      ],
+    },
+    {
+      title: "Solutions",
+      links: [
+        { label: "Resorts", href: "/solutions/resorts/" },
+        { label: "Boutique hotels", href: "/solutions/boutique-hotels/" },
+        { label: "Hotel groups", href: "/solutions/hotel-groups/" },
+        { label: "Homestays & villas", href: "/solutions/homestays-villas/" },
       ],
     },
     {

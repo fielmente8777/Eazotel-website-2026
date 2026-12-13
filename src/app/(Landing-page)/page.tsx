@@ -10,6 +10,7 @@ import { landingPageData } from "./components/landingPageData";
 import Modules from "./components/Modules";
 import MoreStories from "./components/MoreStories";
 import ProblemSection from "./components/ProblemSection";
+import ProductsGrid from "./components/ProductsGrid";
 import Results from "./components/Results";
 import WhoUseEazotel from "./components/WhoUseEazotel";
 import WhyEazotel from "./components/WhyEazotel";
@@ -20,6 +21,7 @@ export default function LandingPage() {
       <ScrollHandler />
       <Banner {...landingPageData.bannerData} />
       <Clients {...landingPageData.trustedData} />
+      <ProductsGrid />
       <ProblemSection {...landingPageData.problemSection} />
       <Features {...landingPageData.featuresSection} />
       <Modules {...landingPageData.modulesSection} />
