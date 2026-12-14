@@ -21,6 +21,25 @@ export const PROPERTY_CATEGORIES = [
   "Hostel",
 ] as const;
 
+/**
+ * The kinds of business shown before gian-new's list arrives (or if it can't
+ * be reached): the same codes gian-new seeds, so a pick from here still saves.
+ */
+export const FALLBACK_BUSINESS_CATEGORIES: { code: string; name: string }[] = [
+  { code: "hotel", name: "Hotel" },
+  { code: "resort", name: "Resort" },
+  { code: "homestay", name: "Homestay" },
+  { code: "villa", name: "Villa" },
+  { code: "boutique_stay", name: "Boutique Stay" },
+  { code: "hostel", name: "Hostel" },
+  { code: "guest_house", name: "Guest House" },
+  { code: "travel_company", name: "Travel Company" },
+];
+
+/** The fallback code of a category name ("Boutique Stay" -> "boutique_stay"), "" when not one of them. */
+export const categoryCodeFor = (name: string) =>
+  FALLBACK_BUSINESS_CATEGORIES.find((c) => c.name.toLowerCase() === name.trim().toLowerCase())?.code ?? "";
+
 export type LaunchStage =
   | "idle"
   | "account"
@@ -39,7 +58,11 @@ export interface OnboardingForm {
   // hotel picks one or it is detected from the device time zone.
   countryIso?: string;
   phone: string;
+  // the kind of business as shown (sent to nexon and gian as before); for
+  // "Other" it is what the hotel typed
   category: string;
+  // gian-new business_categories code; "" means "Other" (category is the typed name)
+  categoryCode: string;
   city: string;
   state: string;
   country: string;
@@ -64,6 +87,7 @@ const initialForm: OnboardingForm = {
   countryIso: "",
   phone: "",
   category: "Hotel",
+  categoryCode: "hotel",
   city: "",
   state: "",
   country: "",
@@ -265,6 +289,20 @@ export const launchOnboarding = createAsyncThunk<
     }
   }
 
+  // the kind of business on gian-new (hotel, travel company ...). Not fatal:
+  // the hotel can set it later in Settings → Profile.
+  try {
+    const name = form.category.trim();
+    await dispatch(
+      eazotelApi.endpoints.setBusinessCategory.initiate({
+        token,
+        choice: form.categoryCode ? { code: form.categoryCode } : { name },
+      })
+    ).unwrap();
+  } catch {
+    // carry on
+  }
+
   dispatch(setLaunchStage("template"));
   try {
     await dispatch(
@@ -339,6 +377,8 @@ const onboardingSlice = createSlice({
       const { form, ...rest } = action.payload;
       Object.assign(state, rest);
       state.form = { ...initialForm, ...form, password: "" };
+      // progress saved before categories had codes
+      if (form && form.categoryCode === undefined) state.form.categoryCode = categoryCodeFor(form.category ?? "");
     },
     clearError(state) {
       state.error = null;
