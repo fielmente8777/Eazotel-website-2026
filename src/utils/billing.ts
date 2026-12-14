@@ -1,8 +1,8 @@
 import type { BillingCycle, Catalogue, Plan } from "@/@types/subscription";
-import { DASHBOARD_URL, GIAN_API_URL } from "@/store/api/eazotelApi";
+import { DASHBOARD_URL, EAZOTEL_API_URL, GIAN_API_URL } from "@/store/api/eazotelApi";
 
 /** gian-new, the backend that owns plans and prices (set NEXT_PUBLIC_EAZOTEL_API_URL to change it). */
-export const EAZOTEL_API_URL = (process.env.NEXT_PUBLIC_EAZOTEL_API_URL || "https://gn.eazotel.com").replace(/\/+$/, "");
+export { EAZOTEL_API_URL };
 export const CATALOGUE_URL = `${EAZOTEL_API_URL}/api/v1/billing/catalogue`;
 /** the older backend's plans, used only if gian-new can't be reached */
 export const LEGACY_PLANS_URL = `${GIAN_API_URL}/subscription/plans`;

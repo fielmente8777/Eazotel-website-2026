@@ -13,6 +13,10 @@ export const GIAN_API_URL = "https://gian-1eve.onrender.com/api/v1";
 export const ONBOARDING_API_URL = `${GIAN_API_URL}/onboarding`;
 export const SUBSCRIPTION_API_URL = `${GIAN_API_URL}/subscription/my`;
 export const PROPERTY_LOOKUP_URL = `${GIAN_API_URL}/onboarding/lookup`;
+/** gian-new, the newest backend (plans, business categories); set NEXT_PUBLIC_EAZOTEL_API_URL to change it. */
+export const EAZOTEL_API_URL = (process.env.NEXT_PUBLIC_EAZOTEL_API_URL || "https://gn.eazotel.com").replace(/\/+$/, "");
+export const BUSINESS_CATEGORIES_URL = `${EAZOTEL_API_URL}/api/v1/public/business-categories`;
+export const MY_BUSINESS_CATEGORY_URL = `${EAZOTEL_API_URL}/api/v1/business-categories/mine`;
 
 // ---------- response / request types ----------
 
@@ -83,6 +87,15 @@ export interface CreateOnboardingResponse {
   responseStatusCode?: number;
   responseMessage?: string;
 }
+
+/** A kind of business the hotel can pick (gian-new business_categories). */
+export interface BusinessCategoryOption {
+  code: string;
+  name: string;
+}
+
+/** { code } from the list, or { name } typed under "Other" (added to the list for everyone). */
+export type BusinessCategoryChoice = { code: string } | { name: string };
 
 export interface ChangeTemplateRequest {
   token: string;
@@ -325,6 +338,23 @@ export const eazotelApi = createApi({
         res.result?.matches ?? [],
     }),
 
+    // Absolute URL — the kinds of business to pick from (public, no sign-in).
+    getBusinessCategories: builder.query<BusinessCategoryOption[], void>({
+      query: () => ({ url: BUSINESS_CATEGORIES_URL }),
+      transformResponse: (res: { data?: BusinessCategoryOption[] }) => res.data ?? [],
+    }),
+
+    // Absolute URL — saves the new account's business category on gian-new
+    // (it accepts the nexon token). Needs the profile, so it runs after the website.
+    setBusinessCategory: builder.mutation<unknown, { token: string; choice: BusinessCategoryChoice }>({
+      query: ({ token, choice }) => ({
+        url: MY_BUSINESS_CATEGORY_URL,
+        method: "PUT",
+        headers: { Authorization: `Bearer ${token}` },
+        body: choice,
+      }),
+    }),
+
     // Absolute URL — fetchBaseQuery skips the baseUrl for absolute URLs.
     reverseGeocode: builder.query<
       ReverseGeocodeResponse,
@@ -347,6 +377,7 @@ export const {
   useLazyHasSubscriptionQuery,
   useChangeTemplateMutation,
   useLookupPropertyQuery,
+  useGetBusinessCategoriesQuery,
   useLazyReverseGeocodeQuery,
 } = eazotelApi;
 

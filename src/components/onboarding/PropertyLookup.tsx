@@ -3,6 +3,7 @@
 import { PropertyMatch, useLookupPropertyQuery } from "@/store/api/eazotelApi";
 import {
   OnboardingForm,
+  categoryCodeFor,
   PROPERTY_CATEGORIES,
 } from "@/store/slices/onboardingSlice";
 import { COUNTRY_LIST } from "@/utils/countryMeta";
@@ -35,7 +36,7 @@ const useDebounced = <T,>(value: T, delay: number) => {
 // gian's accommodation types -> this form's categories.
 const toCategory = (type: string): string | undefined => {
   if (type === "Boutique Hotel") return "Boutique Stay";
-  if (type === "Guest House") return "Homestay";
+  if (type === "Guest House") return "Guest House";
   return (PROPERTY_CATEGORIES as readonly string[]).includes(type)
     ? type
     : undefined;
@@ -75,7 +76,7 @@ export const matchToForm = (m: PropertyMatch): Partial<OnboardingForm> => {
     ...(d.state && { state: d.state }),
     ...(d.country && { country: d.country }),
     ...(d.pinCode && { pinCode: d.pinCode }),
-    ...(category && { category }),
+    ...(category && { category, categoryCode: categoryCodeFor(category) }),
     ...splitPhone(d.hotelPhone, d.country),
   };
 };
