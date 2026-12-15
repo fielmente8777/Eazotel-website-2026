@@ -1,5 +1,5 @@
-import type { App, Plan } from "@/@types/subscription";
-import { formatPrice, limitText, SUPPORT_LABELS } from "@/utils/billing";
+import type { App, Catalogue, Plan } from "@/@types/subscription";
+import { formatPrice, fullUsersText, limitText, SUPPORT_LABELS, userPrices } from "@/utils/billing";
 
 const Yes = () => (
   <svg className="mx-auto h-5 w-5 text-emerald-500" viewBox="0 0 20 20" fill="currentColor" role="img" aria-label="Included">
@@ -8,7 +8,8 @@ const Yes = () => (
 );
 
 /** Every app and limit side by side: included, or available as an add-on at its price. */
-export function PlanComparison({ plans, apps, seatPrice }: { plans: Plan[]; apps: App[]; seatPrice: number }) {
+export function PlanComparison({ plans, apps, settings }: { plans: Plan[]; apps: App[]; settings: Catalogue["settings"] }) {
+  const custom = (p: Plan) => p.isCustom || p.price <= 0;
   const core = ["Hotel website and CMS", "SEO tools and Google reviews", "Front desk and payment gateway", "Google Analytics reports"];
   return (
     <div className="overflow-x-auto rounded-2xl border border-main-border bg-white">
@@ -56,9 +57,28 @@ export function PlanComparison({ plans, apps, seatPrice }: { plans: Plan[]; apps
           <SectionRow title="Limits and support" span={plans.length + 1} />
           {(
             [
-              ["Team members", (p: Plan) => `${limitText(p.limits.teamMembers)}${p.limits.teamMembers >= 0 ? ` (+${formatPrice(seatPrice)}/extra)` : ""}`],
+              ["Full users included", (p: Plan) => (custom(p) && p.limits.teamMembers < 0 ? "As quoted" : fullUsersText(p.limits.teamMembers))],
+              [
+                "Extra full user",
+                (p: Plan) =>
+                  p.limits.teamMembers < 0 ? (custom(p) ? "Volume pricing" : "Included") : `${formatPrice(userPrices(p, settings).extraUser)}/mo`,
+              ],
+              [
+                "Front-desk user",
+                (p: Plan) => {
+                  const price = userPrices(p, settings).frontDesk;
+                  return price === 0 ? "Included" : `${formatPrice(price)}/mo`;
+                },
+              ],
               ["Properties", (p: Plan) => limitText(p.limits.properties)],
-              ["AI credits / month", (p: Plan) => limitText(p.limits.aiCreditsMonthly)],
+              [
+                "AI credits per user / month",
+                (p: Plan) => {
+                  const n = p.limits.aiCreditsPerUser;
+                  if (n === undefined) return limitText(p.limits.aiCreditsMonthly);
+                  return n < 0 && custom(p) ? "Custom" : limitText(n);
+                },
+              ],
               ["Support", (p: Plan) => SUPPORT_LABELS[p.support] ?? p.support],
             ] as const
           ).map(([label, value]) => (

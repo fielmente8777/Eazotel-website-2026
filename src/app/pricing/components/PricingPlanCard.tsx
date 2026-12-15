@@ -1,12 +1,14 @@
-import type { App, BillingCycle, Plan } from "@/@types/subscription";
+import type { App, BillingCycle, Catalogue, Plan } from "@/@types/subscription";
 import {
   dashboardPlansUrl,
   formatPrice,
+  fullUsersText,
   limitText,
   monthlyAfterDiscount,
   SALES_WHATSAPP_URL,
   SIGNUP_URL,
   SUPPORT_LABELS,
+  userPrices,
 } from "@/utils/billing";
 
 const Check = () => (
@@ -16,7 +18,18 @@ const Check = () => (
 );
 
 /** One plan. Prices are per month after the chosen cycle's discount, before GST. */
-export function PricingPlanCard({ plan, apps, cycle, trialDays }: { plan: Plan; apps: App[]; cycle?: BillingCycle; trialDays: number }) {
+export function PricingPlanCard({
+  plan,
+  apps,
+  cycle,
+  settings,
+}: {
+  plan: Plan;
+  apps: App[];
+  cycle?: BillingCycle;
+  settings: Catalogue["settings"];
+}) {
+  const trialDays = settings.trialDays;
   const custom = plan.isCustom || plan.price <= 0;
   const monthly = monthlyAfterDiscount(plan.price, cycle);
   const included = apps.filter((a) => plan.includedApps.includes(a.code));
@@ -61,6 +74,9 @@ export function PricingPlanCard({ plan, apps, cycle, trialDays }: { plan: Plan; 
             <p className="mt-1 text-xs text-tertiary">
               {cycle && cycle.months > 1 ? `${formatPrice(monthly * cycle.months)} billed ${cycle.label.toLowerCase()}` : "Billed monthly"} · + GST
             </p>
+            {plan.limits.teamMembers >= 0 && (
+              <p className="mt-1 text-sm font-semibold text-primary">+ {formatPrice(userPrices(plan, settings).extraUser)} per extra user / month</p>
+            )}
           </>
         )}
       </div>
@@ -110,12 +126,14 @@ export function PricingPlanCard({ plan, apps, cycle, trialDays }: { plan: Plan; 
           </div>
         )}
         <dl className="grid grid-cols-2 gap-y-1.5 text-xs">
-          <dt className="text-tertiary">Team members</dt>
-          <dd className="text-right font-medium text-primary">{limitText(plan.limits.teamMembers)}</dd>
+          <dt className="text-tertiary">Full users included</dt>
+          <dd className="text-right font-medium text-primary">{fullUsersText(plan.limits.teamMembers)}</dd>
           <dt className="text-tertiary">Properties</dt>
           <dd className="text-right font-medium text-primary">{limitText(plan.limits.properties)}</dd>
-          <dt className="text-tertiary">AI credits / month</dt>
-          <dd className="text-right font-medium text-primary">{limitText(plan.limits.aiCreditsMonthly)}</dd>
+          <dt className="text-tertiary">AI credits / user / month</dt>
+          <dd className="text-right font-medium text-primary">
+            {limitText(plan.limits.aiCreditsPerUser ?? plan.limits.aiCreditsMonthly)}
+          </dd>
           <dt className="text-tertiary">Support</dt>
           <dd className="text-right font-medium text-primary">{SUPPORT_LABELS[plan.support] ?? plan.support}</dd>
         </dl>

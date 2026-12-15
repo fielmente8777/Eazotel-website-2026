@@ -3,8 +3,11 @@
 
 /** -1 means unlimited. */
 export interface PlanLimits {
+  /** full users included, the admin counted */
   teamMembers: number;
   properties: number;
+  /** AI credits each full user brings per month (missing from the older backend) */
+  aiCreditsPerUser?: number;
   aiCreditsMonthly: number;
   maxLeadsPerMonth: number;
 }
@@ -26,6 +29,9 @@ export interface Plan {
   customPriceNote?: string;
   customCtaLabel?: string;
   featured: boolean;
+  /** rupees per extra full user / front-desk user per month; null or missing = the settings' price, 0 = included */
+  extraUserPrice?: number | null;
+  frontDeskUserPrice?: number | null;
 }
 
 export interface App {
@@ -54,6 +60,15 @@ export interface PublicOffer {
 export interface Catalogue {
   plans: Plan[];
   apps: App[];
-  settings: { currency: string; gstPercent: number; seatPrice: number; trialDays: number; cycles: BillingCycle[] };
+  settings: {
+    currency: string;
+    gstPercent: number;
+    /** per extra full user per month */
+    seatPrice: number;
+    /** per front-desk user per month */
+    frontDeskSeatPrice?: number;
+    trialDays: number;
+    cycles: BillingCycle[];
+  };
   offers: PublicOffer[];
 }

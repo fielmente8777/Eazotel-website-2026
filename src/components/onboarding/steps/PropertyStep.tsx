@@ -1,11 +1,14 @@
 "use client";
 
-import { useLazyReverseGeocodeQuery } from "@/store/api/eazotelApi";
+import {
+  useGetBusinessCategoriesQuery,
+  useLazyReverseGeocodeQuery,
+} from "@/store/api/eazotelApi";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import {
+  FALLBACK_BUSINESS_CATEGORIES,
   goToStep,
   OnboardingForm,
-  PROPERTY_CATEGORIES,
   updateForm,
 } from "@/store/slices/onboardingSlice";
 import { detectCountry } from "@/utils/countryMeta";
@@ -29,6 +32,20 @@ const PropertyStep = () => {
   const [locating, setLocating] = useState(false);
   const [locateError, setLocateError] = useState<string | null>(null);
   const [reverseGeocode] = useLazyReverseGeocodeQuery();
+  // gian-new's list (hotel, resort, travel company ...); the built-in one until it answers
+  const { data: fetched } = useGetBusinessCategoriesQuery();
+  const categories = fetched?.length ? fetched : FALLBACK_BUSINESS_CATEGORIES;
+  const isOther = !form.categoryCode;
+
+  const pickCategory = (code: string, name: string) => {
+    dispatch(updateForm({ categoryCode: code, category: name }));
+    if (errors.category) setErrors((prev) => ({ ...prev, category: undefined }));
+  };
+  // "Other": keep what was typed before, never a list name
+  const pickOther = () => {
+    const typed = categories.some((c) => c.name === form.category) ? "" : form.category;
+    pickCategory("", typed);
+  };
 
   // Default the code to the visitor's country (from the device time zone),
   // unless a code was already picked or a phone came in from Google.
@@ -107,14 +124,15 @@ const PropertyStep = () => {
       {/* category */}
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-2 text-sm font-medium text-white/80">
-          Property type
+          Type of business
         </legend>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-          {PROPERTY_CATEGORIES.map((cat) => {
-            const active = form.category === cat;
+          {[...categories, { code: "", name: "Other" }].map((cat) => {
+            const other = cat.code === "";
+            const active = other ? isOther : form.categoryCode === cat.code;
             return (
               <label
-                key={cat}
+                key={cat.code || "other"}
                 className={`cursor-pointer rounded-lg border px-3 py-2.5 text-center text-sm transition-all duration-200 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-color-4/40 ${
                   active
                     ? "border-color-4 bg-color-4/15 text-white"
@@ -124,16 +142,28 @@ const PropertyStep = () => {
                 <input
                   type="radio"
                   name="category"
-                  value={cat}
+                  value={cat.code || "other"}
                   checked={active}
-                  onChange={set("category")}
+                  onChange={() => (other ? pickOther() : pickCategory(cat.code, cat.name))}
                   className="sr-only"
                 />
-                {cat}
+                {cat.name}
               </label>
             );
           })}
         </div>
+        {isOther && (
+          <TextField
+            label="Your type of business"
+            placeholder="e.g. Adventure camp"
+            value={form.category}
+            onChange={(e) => {
+              dispatch(updateForm({ category: e.target.value.slice(0, 60) }));
+              if (errors.category) setErrors((prev) => ({ ...prev, category: undefined }));
+            }}
+            error={errors.category}
+          />
+        )}
       </fieldset>
 
       {/* phone */}
