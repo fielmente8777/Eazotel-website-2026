@@ -1,65 +1,90 @@
 "use client";
-import SwiperCarousel from "@/components/slider/SwiperCarousel";
-import { Autoplay, FreeMode } from "swiper/modules";
+import { useEffect, useRef, useState } from "react";
 
 interface TestimonialsDataTypes {
   title: string;
   description: string;
 }
 
+/**
+ * Endless scrolling column (or row) of testimonial cards.
+ * Large screens (lg+): the cards move up, or down when `dir` is set.
+ * Smaller screens: the cards move sideways in a row.
+ * Pure CSS (see .testimonial-track in globals.css): smooth, no JS, cards keep their full text
+ * and natural height. The list is drawn twice so the loop has no jump; hovering pauses it.
+ */
 const AutoSliderTestimonial: React.FC<{
   testimonials: TestimonialsDataTypes[];
   dir?: boolean;
-  speed?: number;
-}> = ({ testimonials, dir = false, speed = 5000 }) => {
+  /** Seconds each card takes to pass; the loop length grows with the number of cards. */
+  secondsPerCard?: number;
+}> = ({ testimonials, dir = false, secondsPerCard = 7 }) => {
+  const duration = `${Math.max(testimonials.length, 1) * secondsPerCard}s`;
+
   return (
-    <div className="w-full overflow-hidden demo ">
-      <SwiperCarousel
-        data={testimonials}
-        slidesPerView={1}
-        spaceBetween={16}
-        modules={[Autoplay, FreeMode]}
-        loop
-        freeMode={true}
-        autoplay={{
-          delay: 0,
-          disableOnInteraction: false,
-          pauseOnMouseEnter: false,
-          reverseDirection: dir,
-        }}
-        speed={speed}
-        breakpoints={{
-          768: {
-            slidesPerView: 2.5,
-            direction: "horizontal",
-          },
-          1024: {
-            slidesPerView: 2.8,
-            direction: "vertical",
-          },
-          1280: {
-            slidesPerView: 3,
-            direction: "vertical",
-          },
-        }}
-        className="h-full"
-        renderSlide={(card) => <FloteCard {...card} />}
-      />
+    <div className="testimonial-marquee relative w-full overflow-hidden lg:h-full">
+      <div
+        className="testimonial-track flex w-max flex-row items-start lg:absolute lg:inset-x-0 lg:top-0 lg:w-full lg:flex-col"
+        data-reverse={dir ? "true" : undefined}
+        style={{ "--testimonial-duration": duration } as React.CSSProperties}
+      >
+        {[0, 1].map((copy) =>
+          testimonials.map((card, index) => (
+            <div
+              key={`${copy}-${index}`}
+              aria-hidden={copy === 1 ? true : undefined}
+              className="w-[82vw] max-w-[340px] shrink-0 pr-4 sm:w-[340px] md:w-[380px] md:max-w-none lg:w-full lg:pr-0 lg:pb-4"
+            >
+              <FloteCard {...card} isCopy={copy === 1} />
+            </div>
+          ))
+        )}
+      </div>
     </div>
   );
 };
 
 export default AutoSliderTestimonial;
 
+/**
+ * One testimonial card (glass look).
+ * Phones/tablets: the text is cut to 5 lines with a Read more / Read less button (only when it is
+ * longer than that); an open card pauses the scrolling row (see .testimonial-marquee in globals.css).
+ * Large screens (lg+): always the full text, no button.
+ */
 export const FloteCard = ({
   title,
   description,
+  isCopy = false,
 }: {
   title: string;
   description: string;
+  /** true for the second, looping copy of the list: its button is skipped by keyboard and screen readers */
+  isCopy?: boolean;
 }) => {
+  const textRef = useRef<HTMLParagraphElement>(null);
+  const [expanded, setExpanded] = useState(false);
+  const [isLong, setIsLong] = useState(false);
+
+  // show the button only when the 5-line cut actually hides text (re-checked when the screen size changes)
+  useEffect(() => {
+    const el = textRef.current;
+    if (!el) return;
+    const check = () => {
+      if (!expanded) setIsLong(el.scrollHeight > el.clientHeight + 1);
+    };
+    check();
+    const observer = new ResizeObserver(check);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [expanded]);
+
   return (
-    <div className="w-full flex flex-col gap-4 bg-[#0d0f12] p-6 border-[0.1px] shadow-inner backdrop-blur-xs border-main-border/35 rounded-2xl overflow-hidden h-auto text-white">
+    // glass card: see-through gradient + blur of the photo behind, light top edge, soft drop shadow
+    <div
+      data-expanded={expanded ? "true" : undefined}
+      className="w-full h-full flex flex-col gap-3 md:gap-4 p-5 md:p-6 rounded-2xl text-white bg-linear-to-br from-white/[0.14] via-white/[0.06] to-white/[0.02] backdrop-blur-xl backdrop-saturate-150 border border-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.28),inset_0_0_24px_rgba(255,255,255,0.04),0_8px_32px_rgba(0,0,0,0.35)]"
+    >
       <span>
         <QuotesIcon />
       </span>
@@ -68,9 +93,29 @@ export const FloteCard = ({
           <Foo key={index} />
         ))}
       </div>
-      <p className="text-lg line-clamp-6">{description.slice(0, 210)}</p>
-      <div className="w-full h-[0.1px] bg-white/50 my-2"></div>
-      <h2 className="text-xl font-bold">{title}</h2>
+      <div className="flex flex-col items-start gap-1.5">
+        <p
+          ref={textRef}
+          className={`text-[15px] leading-relaxed md:text-base xl:text-[17px] whitespace-pre-line ${
+            expanded ? "" : "max-lg:line-clamp-5"
+          }`}
+        >
+          {description.trim()}
+        </p>
+        {(isLong || expanded) && (
+          <button
+            type="button"
+            onClick={() => setExpanded((open) => !open)}
+            aria-expanded={expanded}
+            tabIndex={isCopy ? -1 : undefined}
+            className="lg:hidden text-sm font-semibold text-[#5B8DF6] hover:text-white underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white rounded"
+          >
+            {expanded ? "Read less" : "Read more"}
+          </button>
+        )}
+      </div>
+      <div className="w-full h-[0.1px] bg-white/50 mt-auto"></div>
+      <h3 className="text-lg md:text-xl font-bold">{title}</h3>
     </div>
   );
 };
