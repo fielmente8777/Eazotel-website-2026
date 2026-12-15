@@ -1,8 +1,8 @@
-import type { BillingCycle } from "@/@types/subscription";
-import { DASHBOARD_URL, GIAN_API_URL } from "@/store/api/eazotelApi";
+import type { BillingCycle, Catalogue, Plan } from "@/@types/subscription";
+import { DASHBOARD_URL, EAZOTEL_API_URL, GIAN_API_URL } from "@/store/api/eazotelApi";
 
 /** gian-new, the backend that owns plans and prices (set NEXT_PUBLIC_EAZOTEL_API_URL to change it). */
-export const EAZOTEL_API_URL = (process.env.NEXT_PUBLIC_EAZOTEL_API_URL || "https://gn.eazotel.com").replace(/\/+$/, "");
+export { EAZOTEL_API_URL };
 export const CATALOGUE_URL = `${EAZOTEL_API_URL}/api/v1/billing/catalogue`;
 /** the older backend's plans, used only if gian-new can't be reached */
 export const LEGACY_PLANS_URL = `${GIAN_API_URL}/subscription/plans`;
@@ -23,6 +23,15 @@ export const monthlyAfterDiscount = (price: number, cycle: BillingCycle | undefi
   Math.round(price * (1 - (cycle?.discountPercent ?? 0) / 100));
 
 export const limitText = (value: number) => (value < 0 ? "Unlimited" : value.toLocaleString("en-IN"));
+
+/** What one more full user and one front-desk user cost on a plan, rupees per month (0 = included). */
+export const userPrices = (plan: Plan, settings: Catalogue["settings"]) => ({
+  extraUser: plan.extraUserPrice ?? settings.seatPrice,
+  frontDesk: plan.frontDeskUserPrice ?? settings.frontDeskSeatPrice ?? 149,
+});
+
+/** "1 (admin)", "3 (incl. admin)", "Unlimited" */
+export const fullUsersText = (n: number) => (n < 0 ? "Unlimited" : n === 1 ? "1 (admin)" : `${n} (incl. admin)`);
 
 export const SUPPORT_LABELS: Record<string, string> = {
   none: "Community help",

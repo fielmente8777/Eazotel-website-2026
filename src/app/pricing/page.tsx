@@ -139,7 +139,7 @@ function Catalogue({
 
       <section aria-label="Plans" className={`mt-12 grid gap-6 ${plans.length >= 3 ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
         {plans.map((plan) => (
-          <PricingPlanCard key={plan.id} plan={plan} apps={apps} cycle={cycle} trialDays={settings.trialDays} />
+          <PricingPlanCard key={plan.id} plan={plan} apps={apps} cycle={cycle} settings={settings} />
         ))}
       </section>
 
@@ -147,7 +147,8 @@ function Catalogue({
         <section className="mt-20">
           <div className="mx-auto max-w-2xl text-center">
             <h2 className="text-2xl font-bold text-primary">Add-on apps</h2>
-            <p className="mt-2 text-tertiary">Add any app your plan doesn&apos;t include, at its monthly price. Extra team seats are {formatPrice(settings.seatPrice)} each per month.</p>
+            <p className="mt-2 text-tertiary">Add any app your plan doesn&apos;t include, at its monthly price. Extra full users are {formatPrice(settings.seatPrice)} and
+              front-desk users {formatPrice(settings.frontDeskSeatPrice ?? 149)} each per month.</p>
           </div>
           <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {addons.map((app) => (
@@ -169,7 +170,7 @@ function Catalogue({
       <section className="mt-20">
         <h2 className="text-center text-2xl font-bold text-primary">Compare plans</h2>
         <div className="mt-8">
-          <PlanComparison plans={plans} apps={apps} seatPrice={settings.seatPrice} />
+          <PlanComparison plans={plans} apps={apps} settings={settings} />
         </div>
       </section>
     </>

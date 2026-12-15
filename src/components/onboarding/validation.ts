@@ -21,6 +21,8 @@ export const validateProperty = (form: OnboardingForm): FormErrors => {
   const errors: FormErrors = {};
   if (!/^[0-9]{6,15}$/.test(form.phone))
     errors.phone = "Phone must be 6–15 digits";
+  if (!form.categoryCode && form.category.trim().length < 2)
+    errors.category = "Type your kind of business";
   if (!form.city.trim()) errors.city = "Enter your city";
   if (!form.country.trim()) errors.country = "Enter your country";
   return errors;

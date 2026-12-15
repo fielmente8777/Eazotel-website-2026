@@ -53,7 +53,7 @@ function fromLegacy(body: { result?: { data?: { plans?: LegacyPlan[]; apps?: Leg
       }))
       .sort((a, b) => (a.isCustom ? 1 : 0) - (b.isCustom ? 1 : 0) || a.price - b.price),
     apps: apps.map((a): App => ({ id: a._id, code: a.code, name: a.name, description: "", price: a.price })),
-    settings: { currency: "INR", gstPercent: 18, seatPrice: 500, trialDays: 14, cycles: LEGACY_CYCLES },
+    settings: { currency: "INR", gstPercent: 18, seatPrice: 499, frontDeskSeatPrice: 149, trialDays: 14, cycles: LEGACY_CYCLES },
     offers: [],
   };
 }
