@@ -207,21 +207,21 @@ const useConsultationForm = ({
       const description = descriptionPart.join("\n");
 
       const { data } = await axios.post(
-        "https://nexon.eazotel.com/eazotel/addcontacts",
+        "https://gn.eazotel.com/api/v1/public/leads",
         {
-          Domain: contacts.formDomain,
-          Name: formData.name,
+          domain: contacts.formDomain,
+          name: formData.name,
           email: formData.email,
-          Contact: formData.countryCode + formData.phone,
-          Description: description,
-          created_from: "webform",
-          source_url: window.location.href,
+          phone: formData.countryCode + formData.phone,
+          message: description,
+          source: "webform",
+          sourceUrl: window.location.href,
           _gotcha: honeypot,
           turnstile_token: turnstileToken,
         }
       );
 
-      if (data.Status) {
+      if (data.success) {
         const name = formData.name.trim();
         setSubmitSuccess(true);
         resetForm();
