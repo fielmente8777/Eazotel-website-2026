@@ -148,8 +148,8 @@ const looksLikeServerCrash = (text: string) =>
 
 const errorMessage = (err: unknown, fallback: string) => {
   if (err && typeof err === "object") {
-    const e = err as { data?: { Message?: string; message?: string } };
-    const text = e.data?.Message || e.data?.message;
+    const e = err as { data?: { Message?: string; message?: string; error?: { message?: string } } };
+    const text = e.data?.Message || e.data?.message || e.data?.error?.message;
     if (text && !looksLikeServerCrash(text)) return text;
   }
   return fallback;
@@ -170,9 +170,10 @@ const rawMessage = (err: unknown) =>
 /**
  * Runs the full launch sequence:
  *   1. register the account (skipped when already signed in)
- *   2. generate the website + booking engine (skipped on retry)
- *   3. create the trial subscription (409 = already done)
- *   4. apply a random starter template (non-fatal if it fails)
+ *   2. set up the account on gian-new: website, booking engine, free trial
+ *      (safe to repeat on a retry)
+ *   3. save the kind of business, then apply a random starter template
+ *      (neither is fatal)
  */
 export const launchOnboarding = createAsyncThunk<
   { websiteLink: string | null; engineLink: string | null },
@@ -208,64 +209,18 @@ export const launchOnboarding = createAsyncThunk<
     }
   }
 
-  // The website must come first: nexon /createwebsite inserts the
-  // Zucks_profile row (ndid is its primary key) and fails if it exists.
-  // On a retry after a later step failed, skip it instead of re-inserting.
+  // gian-new sets up the profile, website, booking engine and free trial in one
+  // call. It is safe to repeat: a retry finishes what is missing and returns the
+  // same links, so it runs on every launch.
   let { websiteLink, engineLink } = getState().onboarding;
-  if (!getState().onboarding.websiteCreated) {
-    dispatch(setLaunchStage("website"));
-    try {
-      const res = await dispatch(
-        eazotelApi.endpoints.createWebsite.initiate({
-          token,
-          hotelName: form.hotelName.trim(),
-          hotelPhone: `${form.countryCode}${form.phone}`,
-          hotelEmail: form.email.trim(),
-          category: form.category,
-          city: form.city.trim(),
-          state: form.state.trim(),
-          country: form.country.trim(),
-          pinCode: form.pinCode.trim(),
-        })
-      ).unwrap();
-      if (!res.Status) {
-        if (isTokenRejected(res.Message)) {
-          persistToken(null);
-          dispatch(logout());
-          return rejectWithValue(SESSION_EXPIRED_MESSAGE);
-        }
-        return rejectWithValue(
-          errorMessage(
-            { data: res },
-            "We couldn't generate your website. Please try again."
-          )
-        );
-      }
-      websiteLink = res.websiteLink ?? null;
-      engineLink = res.engineLink ?? null;
-      dispatch(setWebsiteCreated({ websiteLink, engineLink }));
-    } catch (err) {
-      if (isTokenRejected(rawMessage(err))) {
-        persistToken(null);
-        dispatch(logout());
-        return rejectWithValue(SESSION_EXPIRED_MESSAGE);
-      }
-      return rejectWithValue(
-        errorMessage(err, "We couldn't reach the server. Please try again.")
-      );
-    }
-  }
-
-  // Creates the trial subscription and links it to the profile made above.
-  // 409 means this account is already onboarded, so carry on.
-  dispatch(setLaunchStage("subscription"));
+  dispatch(setLaunchStage("website"));
   try {
     const res = await dispatch(
-      eazotelApi.endpoints.createOnboarding.initiate({
+      eazotelApi.endpoints.createAccount.initiate({
         token,
         hotelName: form.hotelName.trim(),
-        hotelEmail: form.email.trim(),
         hotelPhone: `${form.countryCode}${form.phone}`,
+        hotelEmail: form.email.trim(),
         category: form.category,
         city: form.city.trim(),
         state: form.state.trim(),
@@ -273,21 +228,21 @@ export const launchOnboarding = createAsyncThunk<
         pinCode: form.pinCode.trim(),
       })
     ).unwrap();
-    if (res.success === false && res.responseStatusCode !== 409) {
-      return rejectWithValue(
-        res.message || "We couldn't set up your subscription. Please try again."
-      );
-    }
+    websiteLink = res.links.website;
+    engineLink = res.links.engine;
+    dispatch(setWebsiteCreated({ websiteLink, engineLink }));
   } catch (err) {
-    const status = (err as { status?: unknown })?.status;
-    const bodyStatus = (err as { data?: { responseStatusCode?: number } })
-      ?.data?.responseStatusCode;
-    if (status !== 409 && bodyStatus !== 409) {
-      return rejectWithValue(
-        errorMessage(err, "We couldn't set up your subscription. Please try again.")
-      );
+    if ((err as { status?: unknown })?.status === 401 || isTokenRejected(rawMessage(err))) {
+      persistToken(null);
+      dispatch(logout());
+      return rejectWithValue(SESSION_EXPIRED_MESSAGE);
     }
+    return rejectWithValue(
+      errorMessage(err, "We couldn't set up your website. Please try again.")
+    );
   }
+  // the free trial was made in the same call
+  dispatch(setLaunchStage("subscription"));
 
   // the kind of business on gian-new (hotel, travel company ...). Not fatal:
   // the hotel can set it later in Settings → Profile.
