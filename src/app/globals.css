@@ -59,3 +59,45 @@ body {
     transform: translateY(0);
   }
 }
+
+/* testimonials: endless scroll (AutoSliderTestimonial). Sideways on small screens, up/down on lg+ */
+.testimonial-track {
+  animation: testimonialsSideways var(--testimonial-duration, 60s) linear infinite;
+  will-change: transform;
+}
+.testimonial-track[data-reverse="true"] {
+  animation-direction: reverse;
+}
+.testimonial-marquee:hover .testimonial-track,
+.testimonial-marquee:has([data-expanded="true"]) .testimonial-track {
+  animation-play-state: paused;
+}
+@media (min-width: 1024px) {
+  .testimonial-track {
+    animation-name: testimonialsUp;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .testimonial-track {
+    animation: none;
+  }
+  .testimonial-marquee {
+    overflow: auto;
+  }
+}
+@keyframes testimonialsSideways {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+@keyframes testimonialsUp {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, -50%, 0);
+  }
+}
