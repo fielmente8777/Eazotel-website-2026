@@ -1,4 +1,5 @@
 import Whatsapp from "@/components/ContactButton/WhatsApp";
+import Eazbot from "@/components/eazbot/Eazbot";
 import PopupForm from "@/components/pop-ups/PopupForm";
 import Footer from "@/components/footers/Footer";
 import { NavBar } from "@/components/navbars";
@@ -86,26 +87,6 @@ export default function RootLayout({
           defer
         ></script> */}
 
-        {/* Zoho SalesIQ — loaded after hydration; a raw <script> here injected
-            a tag into <head> before React hydrated and caused a mismatch. */}
-        <Script id="zsiqchat" strategy="afterInteractive">
-          {`window.$zoho = window.$zoho || {};
-            $zoho.salesiq = $zoho.salesiq || {
-              widgetcode: "siq3e552165893c13042e1d199f6774a60161bf7e2d236cee20afeec12690605bbe60e273bf1bbc69d76802e696c96db5df",
-              values: {},
-              ready: function(){
-                // Call and WhatsApp sit at the bottom left, so chat goes bottom right.
-                if ($zoho.salesiq.floatbutton) $zoho.salesiq.floatbutton.position("bottomright");
-              }
-            };
-            var d = document;
-            var s = d.createElement("script");
-            s.type = "text/javascript";
-            s.id = "zsiqscript";
-            s.defer = true;
-            s.src = "https://salesiq.zoho.in/widget";
-            d.body.appendChild(s);`}
-        </Script>
         {/* microsoft clarity */}
         <Script type="text/javascript" id="clarity" strategy="lazyOnload">
           {` (function (c, l, a, r, i, t, y) {
@@ -192,6 +173,8 @@ export default function RootLayout({
             <PopupForm />
           </AppProvider>
         </StoreProvider>
+        {/* Zoho SalesIQ was here until Dec 2026 (still in components/zohochatbot/Salesiq.tsx) */}
+        <Eazbot />
       </body>
     </html>
   );

@@ -7,7 +7,7 @@ import { contacts } from "../../../contact";
 const WHATSAPP_TEXT =
   "Hello%2C%20I%20would%20like%20to%20know%20more%20about%20Eazotel%20AI%20Hospitality%20Marketing%20Solutions";
 
-/** Call and WhatsApp stacked at the bottom left; Zoho SalesIQ sits at the bottom right. */
+/** Call and WhatsApp stacked at the bottom left; Eazbot (the chat) sits at the bottom right. */
 export default function Whatsapp() {
   const pathname = usePathname();
   if (pathname === "/thank-you/") return null;

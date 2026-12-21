@@ -3,7 +3,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { LEAD_SUBMITTED_EVENT, markLeadPromptShown } from "@/lib/leadPrompt";
 
-/** Native <dialog> so the form sits above SalesIQ and every floating control. */
+/** Native <dialog> so the form sits above the chat and every floating control. */
 export default function LeadDialog({ open, onClose, children, maxWidth = 820 }: {
   open: boolean;
   onClose: () => void;

@@ -279,7 +279,7 @@ const sections: LegalSection[] = [
             ["AI features", "OpenAI"],
             [
               "Website analytics, advertising measurement and chat",
-              "Google, Microsoft Clarity, OpenAI, Zoho SalesIQ",
+              "Google, Microsoft Clarity, OpenAI",
             ],
           ]}
         />
@@ -327,7 +327,7 @@ const sections: LegalSection[] = [
               "Measuring the results of our own ads",
               "Google Ads tag, Google Tag Manager, OpenAI ads pixel",
             ],
-            ["Chat", "The chat window on our website", "Zoho SalesIQ"],
+            ["Chat", "The chat window on our website", "Eazotel (Eazbot)"],
           ]}
         />
         <p>
