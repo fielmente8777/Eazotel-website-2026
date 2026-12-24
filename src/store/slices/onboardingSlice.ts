@@ -67,6 +67,9 @@ export interface OnboardingForm {
   state: string;
   country: string;
   pinCode: string;
+  // the website on the Google listing the hotel picked; its logo becomes the
+  // hotel's logo (gian-new). Not shown in the form.
+  website?: string;
 }
 
 export interface OnboardingState {
@@ -226,6 +229,7 @@ export const launchOnboarding = createAsyncThunk<
         state: form.state.trim(),
         country: form.country.trim(),
         pinCode: form.pinCode.trim(),
+        website: form.website?.trim() || undefined,
       })
     ).unwrap();
     websiteLink = res.links.website;

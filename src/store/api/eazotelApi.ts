@@ -61,6 +61,8 @@ export interface CreateAccountRequest {
   state: string;
   country: string;
   pinCode: string;
+  /** the hotel's website from its Google listing: gian-new takes the logo from it */
+  website?: string;
 }
 
 export interface CreateAccountResponse {
@@ -110,6 +112,8 @@ export interface PropertyMatch {
     country: string;
     pinCode: string;
     hotelPhone: string;
+    /** the website on the Google listing ("" when none) */
+    hotelWebsite?: string;
     accommodationType: string;
   };
 }
@@ -161,7 +165,7 @@ export const eazotelApi = createApi({
         url: ACCOUNTS_URL,
         method: "POST",
         headers: { Authorization: `Bearer ${token}` },
-        body: { ...body, pinCode: body.pinCode || undefined, currency: "INR" },
+        body: { ...body, pinCode: body.pinCode || undefined, website: body.website || undefined, currency: "INR" },
       }),
       transformResponse: (res: { data: CreateAccountResponse }) => res.data,
       invalidatesTags: ["User"],

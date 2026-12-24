@@ -76,6 +76,8 @@ export const matchToForm = (m: PropertyMatch): Partial<OnboardingForm> => {
     ...(d.state && { state: d.state }),
     ...(d.country && { country: d.country }),
     ...(d.pinCode && { pinCode: d.pinCode }),
+    // not shown: gian-new takes the hotel's logo from it after sign-up
+    website: d.hotelWebsite || "",
     ...(category && { category, categoryCode: categoryCodeFor(category) }),
     ...splitPhone(d.hotelPhone, d.country),
   };
