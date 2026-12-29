@@ -14,7 +14,7 @@ const Form1 = dynamic(() => import("@/components/forms/Form1"));
 const POINTS = [
   "Every WhatsApp, Meta, Google and website enquiry in one inbox",
   "AI replies to guests in seconds, 24/7",
-  "14-day free trial. Works with your existing channels",
+  "1 month free trial. Works with your existing channels",
 ];
 
 /**

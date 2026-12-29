@@ -43,7 +43,7 @@ export const landingPageData = {
       {
         type: btnType,
         target: "_blank",
-        label: "Start 14-Day FREE Trial",
+        label: "Start 1 Month FREE",
         href: "https://onboarding.eazotel.com/sign-in",
       },
       {
